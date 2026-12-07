@@ -1,2 +1,0 @@
-pip install telethon playwright
-playwright install
