@@ -9,6 +9,8 @@
 - `67c47c9312f74df12d061b4674ebee90ac5835a0` — `GITHUB_WORKFLOW.md` (mandatory per-operation publication rules)
 - `cfe92d7d58ed5504211bbb900fb202c1bdd5f133` — Initial `CONTINUITY.md` state record
 - `0cab1436a1d8aeec5b6b96b509d49736ee1c56c9` — `LINK_MANAGER_PHASE7_2_INDEPENDENT_GITHUB_REVIEW_REPORT.md` (Independent GitHub Review Verdict: **`PASS`**)
+- `6b8d27370c66bee1e5a7150b8d2582b1f088c5ca` — `CONTINUITY.md` updated after Phase 7.2 review acceptance
+- `7b8efc19ae3450a2511eca6ebf0ccf75c1096916` — `LINK_MANAGER_PHASE7_3_READINESS_AUDIT_REPORT.md` (Read-Only Pre-Implementation Audit; Phase 7.3 NOT started)
 
 ---
 
@@ -32,9 +34,10 @@
 
 ## 3. Outstanding Issues & Next Planned Milestone
 
-- **Next Planned Milestone:** **Phase 7.3 — Frozen Scraper Subprocess & Interactive First-Authentication Onboarding**
-  - Decouple `ScraperRunner` (`src/udemy_link_manager/services/scraper_runner.py`) from hardcoded `[sys.executable, APP_ROOT / "main.py"]` (`--run-scraper` dispatch or companion executable).
-  - Resolve first-run Telethon interactive auth incompatibility when `ScraperRunner` runs without stdin (`closeWriteChannel()`).
+- **Next Planned Milestone:** **Phase 7.3 — Frozen Scraper Subprocess & Interactive First-Authentication Onboarding** *(Read-Only Readiness Audit completed at `7b8efc19ae3450a2511eca6ebf0ccf75c1096916`; implementation NOT authorized)*
+  - Recommended dispatch: unified `open_link_manager.py` / `.exe` early `--run-scraper` subcommand strictly **before** importing `udemy_link_manager.app` / `PySide6` / `InstanceLock`, preserving source-mode `[sys.executable, PROJECT_ROOT / "main.py"]`.
+  - Recommended auth: zero-stdin GUI `TelegramAuthDialog` + isolated `QThread` async `TelegramAuthController` (`send_code_request` / `sign_in` / 2FA `SessionPasswordNeededError`), paired with fail-fast `TelegramAuthenticationRequiredError` in headless `ScraperRunner` (`closeWriteChannel()`), preventing `EOFError` and preventing pre-run backups/truncation before auth check.
+  - Empirically identified Windows pipe risk: `QProcess` clean pipes default to `cp1252` and crash on Unicode box-drawing characters (`═`, `…`), requiring `PYTHONUTF8=1`/`PYTHONIOENCODING=utf-8` + `reconfigure(encoding="utf-8")` at `--run-scraper` boot.
   - Maintain strict separation from Phase 7.4/7.5 packaging (`PyInstaller`, Inno Setup/WiX, signing, ZIP release) until explicitly authorized.
 - **Pre-existing Intermittent Test Note:** Phase 6.4 `test_scenario_d_failures_secrets_large_output_and_post_failure_recovery` has an exit-time stdout-vs-stderr flush ordering sensitivity inside its `400`-line bounded deque when CPU load is high.
 - **Phase 7.2 Non-Blocking Hardening Observations:** `TrackingDatabase.restore_database()` uses `?mode=ro` (no `&immutable=1` fallback for WAL-marked backups on read-only media) and `app.py` checks `db.db_path == TRACKING_DB_FILE` without `.resolve()`; neither blocks Phase 7.2 acceptance.
@@ -58,7 +61,7 @@ Never commit, delete, overwrite, or expose:
 
 - Repository `Krnkreddy/Udemy-Coupon-Scraper-from-CourseFolder-Telegram` intentionally remains **PUBLIC**.
 - Follow `GITHUB_WORKFLOW.md` for every completed operation: secret scan, staged diff review, separate commit, safe push to active branch (`NEVER --force`, `NEVER direct push to main`), remote SHA verification, and deliverable retrieval comparison.
-- Do NOT implement Phase 7.3 or packaging/deployment until explicit user authorization is given for Phase 7.3. *(Phase 7.2 independent review is now completed and published at `0cab1436a1d8aeec5b6b96b509d49736ee1c56c9`.)*
+- Do NOT implement Phase 7.3 or packaging/deployment until explicit user authorization is given for Phase 7.3 after reviewing `LINK_MANAGER_PHASE7_3_READINESS_AUDIT_REPORT.md`. *(Phase 7.2 independent review: `0cab1436a1d8aeec5b6b96b509d49736ee1c56c9`; Phase 7.3 read-only audit: `7b8efc19ae3450a2511eca6ebf0ccf75c1096916`.)*
 
 ---
 
@@ -68,6 +71,7 @@ Never commit, delete, overwrite, or expose:
 - Phase 7.1 Audit Report: `LINK_MANAGER_PHASE7_1_DEPLOYMENT_REQUIREMENTS_AND_ARCHITECTURE_AUDIT_REPORT.md`
 - Phase 7.2 Implementation Report: `LINK_MANAGER_PHASE7_2_RUNTIME_PATH_EXTERNALIZATION_AND_CONFIG_LOGGING_REPORT.md`
 - Phase 7.2 Independent GitHub Review: `LINK_MANAGER_PHASE7_2_INDEPENDENT_GITHUB_REVIEW_REPORT.md`
+- Phase 7.3 Pre-Implementation Audit: `LINK_MANAGER_PHASE7_3_READINESS_AUDIT_REPORT.md`
 - Phase 6 Closure Audit: `LINK_MANAGER_PHASE6_FINAL_INTEGRATION_AND_CLOSURE_AUDIT_REPORT.md`
 - Phase 5 Architecture & Closure: `LINK_MANAGER_PHASE5_ANALYTICS_DESIGN.md`, `LINK_MANAGER_PHASE5_FINAL_CLOSURE_AND_HANDOVER_AUDIT.md`
 - Documentation Index: `README.md`, `docs/PROJECT_STRUCTURE.md`, `docs/CONFIGURATION.md`, `docs/INSTALLATION.md`
